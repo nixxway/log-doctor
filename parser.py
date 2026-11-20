@@ -8,6 +8,10 @@ with open("data/OpenSSH_2k.log") as f:
         total_lines += 1
         if "Failed password" in line:
             failed_logins += 1
+            words = line.split()
+            position = words.index("from")
+            ip = words[position + 1]
+            print(ip)
 
 print(f"Total lines: {total_lines}")
 print(f"Failed password lines: {failed_logins}")
