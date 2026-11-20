@@ -10,7 +10,7 @@ with open("data/OpenSSH_2k.log") as f:
             failed_logins += 1
             words = line.split()
             position = words.index("from")
-            ip = words[position + 1]
+            ip = words[-4] # IP is 4th from the end, a username could also be "from"
             print(ip)
 
 print(f"Total lines: {total_lines}")

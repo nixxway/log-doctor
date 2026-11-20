@@ -15,3 +15,5 @@ A command-line tool that reads SSH server logs, finds suspicious activity and ex
 ## Data
 
 Sample logs come from [Loghub](https://github.com/logpai/loghub), a public collection of system logs for research.
+
+21 Nov: index("from") breaks if username is "from" -> switched to words[-4]. Checked with grep, all lines have the same ending.
