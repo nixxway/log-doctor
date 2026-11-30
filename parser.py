@@ -19,7 +19,8 @@ def count_attempts(path):
     return total_lines, failed_logins, attempts
 
 
-def get_summary():
+def get_summary() -> dict:
+    """Return totals from the SSH log: total lines, failed password logins and number of unique IPs."""
     total_lines, failed_logins, attempts = count_attempts(LOG_FILE)
     return {
         "total_lines": total_lines,
@@ -28,7 +29,8 @@ def get_summary():
     }
 
 
-def get_top_ips(threshold):
+def get_top_ips(threshold: int) -> list:
+    """Return IPs with at least `threshold` failed SSH logins, sorted from most to fewest attempts."""
     _, _, attempts = count_attempts(LOG_FILE)
     top = []
     for ip, count in sorted(attempts.items(), key=lambda pair: pair[1], reverse=True):
