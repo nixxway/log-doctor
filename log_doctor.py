@@ -22,7 +22,7 @@ If asked what to do, suggest concrete measures.
 
 
 def ask(question):
-    client = genai.Client()
+    client = genai.Client(http_options=types.HttpOptions(timeout=30_000))
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_INSTRUCTION,
         tools=[get_summary, get_top_ips],
@@ -34,6 +34,9 @@ def ask(question):
             #for message in chat.get_history():
                 #print(message.role, message.parts)
             return response.text
+        except Exception as e:
+            code = getattr(e, "code", "")
+            print(f"{model} failed ({type(e).__name__} {code}), trying the next model...")
         except errors.ServerError:
             print(f"{model} is unavailable, trying the next model...")
     return "All models are unavailable right now. Please try again later."

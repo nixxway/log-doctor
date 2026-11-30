@@ -24,3 +24,4 @@
 - Printed chat.get_history(): for "was this server under attack" the model called get_summary and get_top_ips(10) on its own. All numbers correct.
 - Todo: tool for successful logins ("Accepted password"), so the agent can say if an attacker got in.
 - Todo: --verbose flag to show tool calls.
+- Hydrogen free tier: 20 requests per day, one question uses 2-3. Fallback to flash-lite works (ClientError 429).
