@@ -25,3 +25,4 @@
 - Todo: tool for successful logins ("Accepted password"), so the agent can say if an attacker got in.
 - Todo: --verbose flag to show tool calls.
 - Hydrogen free tier: 20 requests per day, one question uses 2-3. Fallback to flash-lite works (ClientError 429).
+- Sent the whole raw log to flash-lite (experiments/raw_test.py): 348 failed lines (real 520), 14 IPs (real 23), top IP 220 (real 286), 2nd and 3rd swapped. Finds the attacker but can't count reliably.

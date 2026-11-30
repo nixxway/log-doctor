@@ -25,6 +25,20 @@ this log whether any login succeeded. To protect the server, install Fail2ban ..
 3. `log_doctor.py` sends the question to Gemini with these tools. The model decides which tools to call (and with which threshold), and writes the answer from their results.
 4. It uses `gemini-4-hydrogen` and falls back to `gemini-3.5-flash-lite` if the first model fails (rate limit, overload, timeout).
 
+## Why tools instead of sending the raw log?
+
+I tested sending the whole log (2,000 lines) directly to the model (`experiments/raw_test.py`):
+
+| | Model reading raw log | Parser |
+| --- | --- | --- |
+| Failed password lines | 348 | 520 |
+| Unique IPs | 14 | 23 |
+| Top IP count | 220 | 286 |
+
+The model found the right attacker but got every count wrong, with no sign of uncertainty.
+So the code does the counting, and the model only explains the results.
+Sending only summaries also keeps raw logs (IPs, usernames) out of third-party APIs.
+
 ## Setup
 
 ```
