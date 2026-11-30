@@ -1,19 +1,62 @@
 # Log Doctor
 
-A command-line tool that reads SSH server logs, finds suspicious activity and explains it in plain language, with references to the official documentation.
+An AI agent that answers questions about SSH server logs. Ask it in plain English, and it decides which analysis tools to call, then answers with real numbers from the log.
 
-> **Status:** work in progress.
+> **Status:** working prototype. Next step: searching the OpenSSH and fail2ban documentation (RAG) so answers can cite sources.
 
-## Planned features
+## Example
 
-- Parse OpenSSH logs and detect suspicious activity, such as many failed logins from one IP address
-- Explain each incident and suggest a fix using an LLM
-- Back every explanation with a citation from the OpenSSH and fail2ban documentation (retrieval-augmented generation)
-- Send an SMS alert for high-severity incidents via the Infobip API
-- Expose the analysis through a REST API (FastAPI) and run it in Docker
+```
+$ python3 log_doctor.py "Was this server under attack, and what should I do?"
+
+Yes, the server shows signs of SSH brute-force activity, with 520 failed password logins
+from 23 unique IPs out of 2,000 log lines. The majority of attempts came from
+183.62.140.253 (286 attempts), 187.141.143.180 (80), 103.99.0.122 (46) ...
+Because these tools only track failed password events, it cannot be determined from
+this log whether any login succeeded. To protect the server, install Fail2ban ...
+```
+
+## How it works
+
+1. `parser.py` reads the log and counts failed password logins per IP.
+2. Two functions are exposed to the model as tools:
+   - `get_summary()` – total lines, failed logins, unique IPs
+   - `get_top_ips(threshold)` – IPs with at least `threshold` failed logins
+3. `log_doctor.py` sends the question to Gemini with these tools. The model decides which tools to call (and with which threshold), and writes the answer from their results.
+4. It uses `gemini-4-hydrogen` and falls back to `gemini-3.5-flash-lite` if the first model fails (rate limit, overload, timeout).
+
+## Setup
+
+```
+git clone git@github.com:nixxway/log-doctor.git
+cd log-doctor
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+mkdir data
+wget -P data https://raw.githubusercontent.com/logpai/loghub/master/OpenSSH/OpenSSH_2k.log
+cp .env.example .env    # then add your Gemini API key
+```
+
+## Usage
+
+```
+python3 parser.py                                            # plain statistics
+python3 log_doctor.py "How many failed logins were there?"
+python3 log_doctor.py "Which IPs tried more than 50 times?"
+```
+
+## Limitations
+
+- Counts only "Failed password" events. It can't tell yet whether any login succeeded.
+- Works on one sample log file.
+- Free-tier model limits: the main model allows about 20 requests per day, and one question uses 2–3.
+- The model can still make mistakes. Check important numbers with `python3 parser.py`.
 
 ## Data
 
 Sample logs come from [Loghub](https://github.com/logpai/loghub), a public collection of system logs for research.
 
-21 Nov: index("from") breaks if username is "from" -> switched to words[-4]. Checked with grep, all lines have the same ending.
+## Ideas
+- Tool for successful logins ("Accepted password"), to tell if an attacker got in
+- Alerts (email or SMS) for high-severity incidents
