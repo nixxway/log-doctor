@@ -3,10 +3,11 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from google.genai import errors
 
 from parser import get_summary, get_top_ips
 
-MODEL = "gemini-4-hydrogen"
+MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
 
 SYSTEM_INSTRUCTION = """
 You are a security assistant that analyzes the SSH log of one server.
@@ -22,15 +23,20 @@ If asked what to do, suggest concrete measures.
 
 def ask(question):
     client = genai.Client()
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=question,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-            tools=[get_summary, get_top_ips],
-        ),
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_INSTRUCTION,
+        tools=[get_summary, get_top_ips],
     )
-    return response.text
+    for model in MODELS:
+        try:
+            chat = client.chats.create(model=model, config=config)
+            response = chat.send_message(question)
+            #for message in chat.get_history():
+                #print(message.role, message.parts)
+            return response.text
+        except errors.ServerError:
+            print(f"{model} is unavailable, trying the next model...")
+    return "All models are unavailable right now. Please try again later."
 
 
 def main():

@@ -13,3 +13,14 @@
   - limited the length
 - Result: all numbers correct, nothing made up, suggested fail2ban and key-only SSH.
 - Todo: model said "the server experienced 2,000 lines", wording could be better.
+
+## 30 Nov
+- Added docstrings and type hints to get_summary and get_top_ips. Gemini reads them to decide which tool to call.
+- log_doctor.py: agent that answers questions by calling the parser functions as tools.
+- Renamed projekti -> projects and .venv broke (it keeps the old path). Prompt still showed (.venv) but python3 was the system one. Fix: delete .venv, create it again, pip install -r requirements.txt. Check with `which python3`.
+- Question must be in quotes, otherwise sys.argv[1] is only the first word.
+- Switched from generate_content to chat (client.chats.create + send_message), removes the AFC warning.
+- Fallback: try gemini-4-hydrogen first, then gemini-3.5-flash-lite if the server returns 503.
+- Printed chat.get_history(): for "was this server under attack" the model called get_summary and get_top_ips(10) on its own. All numbers correct.
+- Todo: tool for successful logins ("Accepted password"), so the agent can say if an attacker got in.
+- Todo: --verbose flag to show tool calls.
