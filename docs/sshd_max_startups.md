@@ -1,0 +1,4 @@
+Source: https://man.openbsd.org/sshd_config#MaxStartups
+MaxStartups in sshd_config specifies the maximum number of concurrent unauthenticated connections to the server. Additional connections will be dropped until authentication succeeds or the LoginGraceTime expires for a connection. The default is 10:30:100: once there are 10 unauthenticated connections, sshd randomly refuses 30% of new ones, rising to 100% at 100 connections.
+Bots often open many connections at once to guess passwords faster or to overload the server; MaxStartups in /etc/ssh/sshd_config caps how many of them can wait at the login step, and a short LoginGraceTime frees those slots sooner.
+Do not set it too low: during an attack the limit fills up with bot connections, so real users can also get "connection refused" until the attack stops or the attacker's IP is blocked, for example with fail2ban.

@@ -1,0 +1,4 @@
+Source: https://ubuntu.com/server/docs/how-to/security/openssh-server/#configure-openssh, https://man.openbsd.org/sshd#T
+After editing /etc/ssh/sshd_config, check it with sudo sshd -t and only then apply it with sudo systemctl restart ssh.service; a mistake can stop sshd from starting or lock you out. Before editing, keep a read-only copy of the original file so you can restore it.
+Keep your current SSH session open while testing, because a restart does not close existing sessions, and log in from a second window to confirm the new settings work before you disconnect.
+On Ubuntu, sshd_config starts with Include /etc/ssh/sshd_config.d/*.conf, and for most settings the first value found wins, so a file in sshd_config.d can override the main file; if a change seems to have no effect, run sudo sshd -T to see the settings sshd actually uses.
