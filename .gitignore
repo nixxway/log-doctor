@@ -221,3 +221,6 @@ __marimo__/
 
 #Downloaded log data
 data/
+
+# Generated embeddings index
+index.json
