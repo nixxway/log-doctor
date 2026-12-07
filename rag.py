@@ -16,7 +16,7 @@ def cosine(a, b):
     scalar_product = sum(x * y for x, y in zip(a, b))
     len_a = math.sqrt(sum(x ** 2 for x in a))
     len_b = math.sqrt(sum(x ** 2 for x in b))
-    return scalar_product/(len_a * len_b)
+    return scalar_product / (len_a * len_b)
 
 
 def load_notes():
@@ -63,7 +63,7 @@ def search_docs(query: str) -> list:
     query_vector = embed([query], "RETRIEVAL_QUERY")[0]
     scored = [(cosine(query_vector, note["vector"]), note) for note in index]
     scored.sort(key=lambda pair: pair[0], reverse=True)
-    return [{"source": note["source"], "text": note["text"]} for score, note in scored[:TOP_K]]
+    return [{"source": note["source"], "text": note["text"]} for _, note in scored[:TOP_K]]
 
 
 if __name__ == "__main__":
